@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14253F">
+<title>Trener EMOM</title>
+<style>
+:root{--g:#14253F;--g2:#1F3A5F;--t:#4A6890;--soft:#BAC6D8;--ac:#8FDCD6;--ink:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--g);color:var(--ink);font:16px/1.35 system-ui,Roboto,sans-serif}
+body{min-height:100dvh;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;min-height:100dvh;display:flex;flex-direction:column;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.days{display:flex;gap:6px;margin-bottom:12px}
+.days button{flex:1;padding:9px 0;border-radius:999px;border:1px solid var(--t);background:none;color:var(--soft);font:600 14px inherit;font-family:inherit}
+.days button.sel{background:var(--ink);color:var(--g2);border-color:var(--ink)}
+.days button.today:not(.sel){border-color:var(--ac);color:var(--ac)}
+.days button:disabled{opacity:.45}
+.card{background:var(--g2);border-radius:20px;padding:16px;flex:1;display:flex;flex-direction:column}
+.lbl{color:var(--soft);font-size:14px}
+.segs{display:flex;gap:4px;margin:8px 0 10px}
+.segs i{flex:1;height:6px;border-radius:3px;background:var(--t)}
+.segs i.d{background:var(--ac)}.segs i.c{background:var(--ink)}
+svg.fig{width:100%;height:150px;display:block;margin:4px 0 8px}
+h1{font-size:24px;margin:2px 0 4px}
+.reps{color:var(--ac);font-weight:700;font-size:18px}
+.cues{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:14px}
+.clock{font:800 64px/1 system-ui;font-variant-numeric:tabular-nums;text-align:center;margin:14px 0 4px}
+.sub{text-align:center;color:var(--soft)}
+.bar{height:8px;background:var(--t);border-radius:4px;overflow:hidden;margin:10px 0}
+.bar b{display:block;height:100%;width:0;background:var(--ac)}
+.row{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:14px}
+.big{flex:1;height:56px;border-radius:999px;border:0;background:#fff;color:var(--g2);font:700 18px inherit;font-family:inherit}
+.ring{width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:none;color:#fff;font-size:22px}
+.tg{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.tg button{border:1px solid var(--t);background:none;color:var(--soft);border-radius:999px;padding:7px 12px;font:13px inherit;font-family:inherit}
+.tg button.on{background:var(--ac);color:var(--g);border-color:var(--ac);font-weight:700}
+ul.l{list-style:none;margin:10px 0 0;padding:0}
+ul.l li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.7);flex:none;display:grid;place-items:center;font-size:12px;color:var(--g)}
+.dot.k{background:var(--ac);border-color:var(--ac)}
+.up{color:var(--ac);font-size:13px;font-weight:600}
+.note{color:var(--soft);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const EX=[
+{n:"Przysiad goblet",s:"Przysiad",r:5,c:["Trzymaj hantel pionowo przy klatce piersiowej","Cofnij biodra, uginaj kolana na zewnątrz","Trzymaj plecy proste, klatkę uniesioną"]},
+{n:"Wyciskanie hantli na ławce",s:"Wyciskanie",r:8,c:["Stopy płasko na podłodze, łopatki ściągnięte","Opuszczaj hantle powoli do poziomu klatki","Dynamicznie wyciśnij w górę, nie blokuj łokci"]},
+{n:"Wykroki z hantlami",s:"Wykroki",r:10,leg:"5 na nogę",c:["Zrób krok w przód, opuść biodra pionowo w dół","Kolano z przodu nie przekracza linii palców","Odepchnij się mocno z przedniej stopy do pionu"]},
+{n:"Wiosłowanie w opadzie tułowia",s:"Wiosłowanie",r:10,c:["Pochyl tułów (zawias biodrowy), kolana lekko ugięte","Przyciągaj hantle w stronę bioder, łokcie blisko ciała","Ściągaj łopatki, nie unoś barków"]},
+{n:"Rumuński martwy ciąg",s:"Martwy ciąg",r:8,c:["Inicjuj ruch przez wypychanie bioder w tył","Prowadź hantle blisko nóg do połowy piszczeli","Utrzymuj proste plecy, napnij pośladki przy wyproście"]},
+{n:"Wyciskanie nad głowę",s:"Nad głowę",r:8,c:["Stopy na szerokość bioder, napnij pośladki i brzuch","Wypychaj hantle prosto w górę, bez wyginania pleców","Opuszczaj powoli do wysokości barków"]},
+{n:"Pullover z hantlem",s:"Pullover",r:8,c:["Leżąc na ławce trzymaj hantel oburącz nad klatką","Prowadź ramiona za głowę, łokcie lekko ugięte","Wróć nad klatkę, żebra opuszczone"]},
+{n:"Mostek biodrowy",s:"Mostek",r:10,c:["Leżąc na plecach, stopy blisko pośladków","Unieś biodra do linii kolan, napnij pośladki","Opuść powoli, nie wyginaj odcinka lędźwiowego"]},
+{n:"Marsz z hantlami",s:"Marsz",t:30,u:"30 sekund marszu z hantlami",c:["Weź po hantlu, ramiona luźno wzdłuż ciała","Idź spokojnie, małymi krokami","Plecy proste, klatka uniesiona, nie bujaj tułowiem"]},
+{n:"Deska",s:"Deska",t:20,u:"20 sekund w podporze",c:["Oprzyj się na przedramionach, łokcie pod barkami","Ciało w jednej linii, pośladki i brzuch napięte","Oddychaj spokojnie, przy zmęczeniu oprzyj kolana"]},
+{n:"Odwodzenie w opadzie",s:"Odwodzenie",r:10,c:["Pochyl tułów, plecy proste, weź lekkie hantle","Unoś ramiona bokami do poziomu pleców","Ściągaj łopatki, nie podrywaj barków"]},
+{n:"Wspięcia na palce",s:"Wspięcia",r:12,c:["Stań prosto, hantle przy bokach","Wspinaj się na palce i zatrzymaj na sekundę","Opuszczaj powoli do pełnego wyprostu"]},
+].map((e,i)=>({...e,i}));
+const DAYS=[{d:"Pn",x:[0,1,3,9],R:2},{d:"Wt",x:[4,5,6,11],R:2},{d:"Śr",x:[2,7,10,8],R:2},{d:"Cz",x:[0,1,3,9],R:2},{d:"Pt",x:[4,5,6,11],R:2},{d:"So",x:[2,7,10,8],R:2},{d:"Nd",x:[7,10,9],R:1}];
+const REST=60, PREP=5;
+const POSES=[
+[{h:[25,8],l:[[25,13,25,33],[25,33,25,45],[25,45,25,58],[25,16,29,23]],w:[[30,22,1]]},{h:[27,20],l:[[26,25,22,42],[22,42,34,42],[34,42,32,58],[26,27,30,31]],w:[[31,30,1]]}],
+[{h:[8,35],l:[[13,35,34,35],[34,35,42,28],[42,28,44,44],[18,35,22,31],[22,31,18,26],[6,40,46,40,1]],w:[[18,26]]},{h:[8,35],l:[[13,35,34,35],[34,35,42,28],[42,28,44,44],[18,35,18,22],[18,22,18,11],[6,40,46,40,1]],w:[[18,11]]}],
+[{h:[25,8],l:[[25,13,25,33],[25,33,25,58],[25,16,29,31]],w:[[29,33]]},{h:[24,16],l:[[24,21,24,38],[24,38,36,40],[36,40,36,56],[24,38,14,50],[14,50,6,52],[24,24,29,36]],w:[[29,38]]}],
+[{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,32,36]],w:[[32,38]]},{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,23,26],[23,26,24,33]],w:[[24,34]]}],
+[{h:[25,8],l:[[25,13,25,33],[25,33,25,58],[25,16,29,32]],w:[[29,34]]},{h:[43,22],l:[[16,34,38,25],[16,34,18,46],[18,46,18,58],[38,25,36,44]],w:[[36,46]]}],
+[{h:[25,14],l:[[25,19,25,38],[25,38,25,58],[25,22,31,30],[31,30,33,21]],w:[[33,19,1]]},{h:[25,14],l:[[25,19,25,38],[25,38,25,58],[25,22,34,9]],w:[[34,8,1]]}],
+[{h:[8,35],l:[[13,35,34,35],[34,35,42,28],[42,28,44,44],[18,35,18,12],[6,40,46,40,1]],w:[[18,10]]},{h:[8,35],l:[[13,35,34,35],[34,35,42,28],[42,28,44,44],[18,35,10,18],[10,18,2,25],[6,40,46,40,1]],w:[[2,27]]}],
+[{h:[8,52],l:[[13,52,29,52],[29,52,37,42],[37,42,39,56],[2,56,46,56,1]],w:[[29,48]]},{h:[8,52],l:[[13,52,26,42],[26,42,37,44],[37,44,38,56],[2,56,46,56,1]],w:[[26,39]]}],
+[{h:[25,8],l:[[25,13,25,33],[25,33,25,58],[25,16,26,34]],w:[[26,36,1]]},{h:[25,8],l:[[25,13,25,33],[25,33,18,58],[25,33,32,58],[25,16,26,34]],w:[[26,36,1]]}],
+[{h:[42,36],l:[[36,41,14,52],[14,52,6,52],[36,41,36,52],[36,52,47,52],[2,54,48,54,1]],w:[]},{h:[42,36],l:[[36,41,6,52],[36,41,36,52],[36,52,47,52],[2,54,48,54,1]],w:[]}],
+[{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,32,36]],w:[[32,38]]},{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,37,28]],w:[[38,30]]}],
+[{h:[25,9],l:[[25,14,25,33],[25,33,25,55],[25,55,31,55],[25,17,26,35],[16,57,40,57,1]],w:[[26,37,1]]},{h:[25,5],l:[[25,10,25,29],[25,29,25,51],[25,51,31,56],[25,13,26,31],[16,57,40,57,1]],w:[[26,33,1]]}],
+];
+const minX=p=>Math.min(p.h[0]-5,...p.l.flatMap(l=>[l[0],l[2]]),...p.w.map(w=>w[0]-4));
+const yr=p=>{const ys=[p.h[1]-5,p.h[1]+5,...p.l.flatMap(l=>[l[1],l[3]]),...p.w.flatMap(w=>[w[1]-5,w[1]+5])];return[Math.min(...ys),Math.max(...ys)]};
+function poseSvg(p,ox){
+  let s=p.l.map(([a,b,c,e,t])=>`<line x1="${ox+a}" y1="${b}" x2="${ox+c}" y2="${e}" stroke="${t?'#BAC6D8':'#fff'}" stroke-width="${t?2:3}" stroke-linecap="round"/>`).join("");
+  s+=`<circle cx="${ox+p.h[0]}" cy="${p.h[1]}" r="5" fill="#fff"/>`;
+  s+=p.w.map(([x,y,v])=>v?`<line x1="${ox+x}" y1="${y-5}" x2="${ox+x}" y2="${y+5}" stroke="#8FDCD6" stroke-width="5" stroke-linecap="round"/>`:`<circle cx="${ox+x}" cy="${y}" r="4" fill="#8FDCD6"/>`).join("");
+  return s;
+}
+function figure(i){
+  const[A,B]=POSES[i],s=minX(A),cy=(Math.min(yr(A)[0],yr(B)[0])+Math.max(yr(A)[1],yr(B)[1]))/2-30,y=30+cy;
+  const ar=`<g stroke="#8FDCD6" stroke-width="2" stroke-linecap="round"><line x1="53" y1="${y}" x2="67" y2="${y}"/><line x1="63" y1="${y-4}" x2="67" y2="${y}"/><line x1="63" y1="${y+4}" x2="67" y2="${y}"/></g>`;
+  return `<svg class="fig" viewBox="0 0 120 60" role="img" aria-label="Schemat ćwiczenia: ${EX[i].n}"><g transform="translate(${-s},${-cy})">${poseSvg(A,0)}${poseSvg(B,70)}${ar}</g></svg>`;
+}
+
+// ---- stan zapisany na urządzeniu ----
+let S={h:{},up:{},log:{},set:{voice:true,beep:true,instr:true,mic:false}};
+try{const j=JSON.parse(localStorage.getItem("trener.v1")||"null");if(j)S={...S,...j,set:{...S.set,...(j.set||{})}}}catch(e){}
+const save=()=>{try{localStorage.setItem("trener.v1",JSON.stringify(S))}catch(e){}};
+const dkey=()=>new Date().toLocaleDateString("en-CA");
+const TODAY=(new Date().getDay()+6)%7;
+let day=TODAY, run=null, wl=null, tickId=null;
+const $=s=>document.querySelector(s), app=$("#app");
+const plan=()=>({...DAYS[day],ex:DAYS[day].x.map(i=>EX[i])});
+const fast=e=>14+3*e.r;
+const amt=e=>e.t?e.t+" s":e.r+"×";
+
+// ---- głos, dźwięk, wibracja, ekran ----
+let AC=null,voice=null;
+function pickVoice(){const v=(window.speechSynthesis?speechSynthesis.getVoices():[]);voice=v.find(x=>/^pl/i.test(x.lang))||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t,q,cb){
+  const fin=()=>{if(cb){const f=cb;cb=null;f()}};
+  if(!S.set.voice||!window.speechSynthesis)return;
+  try{if(!q)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pl-PL";if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);if(cb)setTimeout(fin,Math.max(3000,t.length*120+1500))}catch(e){}
+}
+function beep(f=880,ms=120){if(!S.set.beep)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000)}catch(e){}if(f>1000&&navigator.vibrate)navigator.vibrate(250)}
+async function lock(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");wl.onrelease=()=>{wl=null}}}catch(e){}}
+function unlock(){try{wl&&wl.release()}catch(e){};wl=null}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&run&&run.ph!=="over")lock()});
+
+// ---- logika treningu ----
+const cur=()=>plan().ex[run.step];
+function begin(pre){
+  const e=cur();run.rec=-1;run.said={};run.sub="instr";const id=run.id=(run.id||0)+1;run.seen=run.seen||{};
+  const full=!run.seen[e.i];run.seen[e.i]=1;
+  let t=(pre||"")+e.n+". "+(e.t?e.u:e.r+" powtórzeń"+(e.leg?", "+e.leg:""))+".";
+  if(full&&S.set.instr)t+=" "+e.c.join(". ")+".";
+  if(S.up[e.i])t+=" Spróbuj z większym ciężarem.";
+  say(t,false,()=>go(id));beep(660,100);draw();
+}
+function go(id){
+  if(!run||run.ph!=="work"||run.id!==id||run.sub!=="instr")return;
+  const e=cur(),now=Date.now();run.sub="go";run.t0=now;
+  if(e.t){run.pe=now;run.te=now+e.t*1000}
+  beep(1320,300);say("Start");draw();
+}
+const DN=["poniedziałek","wtorek","środa","czwartek","piątek","sobota","niedziela"];
+function start(){run={round:1,step:0,ph:"work",t00:Date.now(),dur:0};lock();const p=plan();
+  if(S.set.mic)startRec();
+  begin("Dziś "+DN[day]+". "+p.R+(p.R===1?" runda":" rundy")+": "+p.ex.map(e=>e.s).join(", ")+(S.set.mic?". Po każdej serii powiedz: gotowe":"")+". Zaczynamy. ")}
+// ---- rozpoznawanie słowa „gotowe” ----
+let rec=null,recOk=true,recMsg="";
+function startRec(test){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){recOk=false;recMsg="Ta przeglądarka nie obsługuje rozpoznawania mowy (spróbuj w Chrome)";draw();return}
+  if(rec)return;
+  try{rec=new SR();rec.lang="pl-PL";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;
+    rec.onstart=()=>{recOk=true;recMsg="Mikrofon działa — słucham";if(test&&!run)setTimeout(()=>{stopRec();recMsg="Mikrofon działa";draw()},1500);draw()};
+    rec.onresult=ev=>{
+      if(!run||run.ph!=="work"||run.sub!=="go"||cur().t||Date.now()-run.t0<2000)return;
+      for(let i=ev.resultIndex;i<ev.results.length;i++)for(let k=0;k<ev.results[i].length;k++)
+        if(/gotow[eay]/i.test(ev.results[i][k].transcript)){try{rec.abort()}catch(e){};finishEx();return}
+    };
+    rec.onerror=ev=>{
+      const er=ev.error;
+      if(er==="not-allowed"||er==="service-not-allowed"){recOk=false;recMsg="Brak dostępu do mikrofonu — ta aplikacja lub przeglądarka go blokuje. Otwórz stronę w Chrome";rec=null;draw()}
+      else if(er==="network"){recMsg="Brak połączenia z usługą rozpoznawania mowy"}
+      else if(er==="audio-capture"){recOk=false;recMsg="Nie znaleziono mikrofonu";rec=null;draw()}
+    };
+    rec.onend=()=>{rec=null;if(S.set.mic&&run&&run.ph!=="over"&&recOk)setTimeout(startRec,250)};
+    rec.start()}catch(e){rec=null;recOk=false;recMsg="Nie udało się uruchomić mikrofonu: "+(e&&e.message||e);draw()}
+}
+function stopRec(){const r=rec;rec=null;try{r&&(r.onend=null,r.abort())}catch(e){}}
+function finishEx(){
+  const p=plan(),e=cur(),now=Date.now();
+  if(S.up[e.i]){delete S.up[e.i];delete S.h[e.i]}
+  const dt=(now-run.t0)/1000;
+  if(!e.t&&dt>=5&&dt<=90){const a=(S.h[e.i]=S.h[e.i]||[]);a.push(Math.round(dt));a.splice(0,a.length-3);run.rec=e.i;if(a.length===3&&a.every(x=>x<=fast(e)))S.up[e.i]=1}
+  run.step++;
+  if(run.step<p.ex.length){save();begin();return}
+  const k=dkey();S.log[k]=(S.log[k]||0)+1;
+  Object.keys(S.log).sort().slice(0,-60).forEach(x=>delete S.log[x]);save();
+  run.step=0;
+  if(run.round>=p.R){run.ph="over";run.dur=now-run.t00;unlock();stopRec();beep(1320,500);say("Koniec treningu. Dobra robota.");draw()}
+  else{run.ph="rest";run.te=now+REST*1000;run.said={};beep(1320,400);say("Przerwa, "+REST+" sekund.");draw()}
+}
+function endRest(){run.round++;run.ph="work";begin()}
+function back(){
+  if(!run)return;const p=plan(),n=p.ex.length,k=dkey();
+  const undoLog=()=>{S.log[k]=Math.max(0,(S.log[k]||1)-1)};
+  if(run.ph==="rest"||run.ph==="over"){undoLog();run.ph="work";run.step=n-1;lock();}
+  else if(run.step>0){run.step--;if(run.rec>=0&&S.h[run.rec])S.h[run.rec].pop()}
+  else if(run.round>1){run.round--;run.step=n-1;undoLog()}
+  else{run=null;unlock();stopRec();speechSynthesis&&speechSynthesis.cancel();draw();return}
+  run.ph="work";save();begin();
+}
+function tick(){
+  if(!run)return;const now=Date.now(),c=$("#clk"),b=$("#pg");let rem;
+  if(run.ph==="work"){
+    const e=cur();
+    if(run.sub==="instr"){c&&(c.textContent="…");return}
+    if(e.t){
+      rem=Math.ceil((run.te-now)/1000);if(rem<=0){beep(1320,400);finishEx();return}
+      c&&(c.textContent=fmt(rem));b&&(b.style.width=(100*(1-(run.te-now)/(e.t*1000)))+"%");
+      if(rem===10&&e.t>=20&&!run.said.r10){run.said.r10=1;say("Dziesięć sekund",true)}
+      if(rem<=3&&!run.said["t"+rem]){run.said["t"+rem]=1;beep(880,100)}
+    }else c&&(c.textContent=fmt(Math.floor((now-run.t0)/1000)));
+  }else if(run.ph==="rest"){
+    rem=Math.ceil((run.te-now)/1000);if(rem<=0){beep(1320,400);endRest();return}
+    c&&(c.textContent=fmt(rem));b&&(b.style.width=(100*(1-(run.te-now)/(REST*1000)))+"%");
+    if(rem===10&&!run.said.r10){run.said.r10=1;say("Dziesięć sekund. Następne: "+plan().ex[0].n)}
+    if(rem<=3&&!run.said["t"+rem]){run.said["t"+rem]=1;beep(880,100)}
+  }
+}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function toggle(k){S.set[k]=!S.set[k];if(k==="mic"){recMsg="";if(S.set.mic){recOk=true;if(run&&run.ph!=="over")startRec();else startRec(true)}else stopRec()}if(k==="voice"&&!S.set.voice&&window.speechSynthesis)speechSynthesis.cancel();save();draw()}
+
+// ---- widok ----
+function tabs(){return `<div class="days">${DAYS.map((d,i)=>`<button class="${i===day?"sel":""} ${i===TODAY?"today":""}" ${run?"disabled":""} onclick="day=${i};draw()">${d.d}</button>`).join("")}</div>`}
+function toggles(){const t=(k,l)=>`<button class="${S.set[k]?"on":""}" onclick="toggle('${k}')">${l}</button>`;return `<div class="tg">${t("voice","Głos")}${t("beep","Dźwięk")}${t("instr","Instrukcja")}${t("mic","Mów „gotowe”")}</div>${S.set.mic&&recMsg?`<div class="note" style="text-align:center">${recMsg}</div>`:""}`}
+function draw(){
+  const p=plan();let h=tabs()+`<div class="card">`;
+  if(!run){
+    const ups=p.ex.filter(e=>S.up[e.i]);
+    h+=`<div class="lbl">${p.d}${day===TODAY?" · dziś":""} · ${p.R} ${p.R===1?"runda":"rundy"} · ok. ${p.R===1?4:9} min</div><h1>Plan dnia</h1><ul class="l">${p.ex.map(e=>`<li><span class="dot"></span><span style="flex:1">${e.n}</span><span class="lbl">${amt(e)}</span>${S.up[e.i]?`<span class="up">ciężej</span>`:""}</li>`).join("")}</ul>`;
+    if(ups.length)h+=`<div class="note">Zwiększ ciężar: ${ups.map(e=>e.s).join(", ")}</div>`;
+    const wk=Object.entries(S.log).filter(([k])=>(Date.now()-new Date(k))/864e5<7).reduce((a,[,v])=>a+v,0);
+    h+=`${S.set.mic?`<div class="note">Mikrofon: Chrome zapyta o zgodę i wysyła mowę do Google do rozpoznania. Mów wyraźnie „gotowe” po serii. Przycisk „Zrobione” działa zawsze.</div>`:""}<div class="note">Rund w ostatnich 7 dniach: ${wk}. Dobierz ciężar tak, by zostawały 3–4 powtórzenia w zapasie.</div>`;
+    h+=`<div class="row"><button class="big" onclick="start()">▶ Start</button></div>`;
+  }else if(run.ph==="over"){
+    const d=Math.round(run.dur/1000),ups=p.ex.filter(e=>S.up[e.i]);
+    h+=`<div class="lbl">Trening · ${p.d}</div><div class="clock">Gotowe</div><div class="sub">Czas ${fmt(d)}</div>`;
+    if(ups.length)h+=`<div class="note" style="text-align:center;color:var(--ac);font-weight:600">Zwiększ ciężar: ${ups.map(e=>e.s).join(", ")}</div>`;
+    h+=`<ul class="l">${p.ex.map(e=>`<li><span class="dot k">✓</span><span style="flex:1">${e.n}</span><span class="lbl">${amt(e)}</span></li>`).join("")}</ul>`;
+    h+=`<div class="row"><button class="ring" onclick="back()" aria-label="Wstecz">↶</button><button class="big" onclick="run=null;draw()">Nowy trening</button></div>`;
+  }else if(run.ph==="rest"){
+    h+=`<div class="lbl">Przerwa · po rundzie ${run.round} z ${p.R}</div><div class="clock" id="clk">${REST}</div><div class="bar"><b id="pg"></b></div><div class="sub">Następne: ${p.ex[0].n}</div>`;
+    h+=`<ul class="l">${p.ex.map(e=>`<li><span class="dot"></span><span style="flex:1">${e.n}</span><span class="lbl">${amt(e)}</span></li>`).join("")}</ul>`;
+    h+=`<div class="row"><button class="ring" onclick="back()" aria-label="Wstecz">↶</button><button class="big" onclick="endRest()">Pomiń przerwę →</button></div>`;
+  }else{
+    const e=cur();
+    h+=`<div class="lbl">${p.d} · runda ${run.round} z ${p.R} · ${run.step+1}/${p.ex.length}</div><div class="segs">${p.ex.map((_,k)=>`<i class="${k<run.step?"d":k===run.step?"c":""}"></i>`).join("")}</div>`;
+    h+=figure(e.i)+`<h1>${e.n}</h1><div class="reps">${e.t?e.u:e.r+" powtórzeń"+(e.leg?" ("+e.leg+")":"")}${S.up[e.i]?" · ciężej":(S.h[e.i]&&S.h[e.i].length&&!e.t?" · ostatnio "+S.h[e.i][S.h[e.i].length-1]+" s":"")}</div>`;
+    h+=`<ul class="cues">${e.c.map(c=>`<li>${c}</li>`).join("")}</ul><div class="clock" id="clk">${run.sub==="instr"?"…":"0:00"}</div>`;
+    h+=e.t?`<div class="bar"><b id="pg"></b></div>`:`<div class="sub">${run.sub==="instr"?"słuchaj instrukcji":"czas serii"+(S.set.mic&&rec?" · słucham: powiedz „gotowe”":"")}</div>`;
+    h+=`<div class="row"><button class="ring" onclick="back()" aria-label="Wstecz">↶</button>${run.sub==="instr"?`<button class="big" onclick="go(run.id)">▶ Start</button>`:e.t?`<button class="big" onclick="finishEx()">Pomiń →</button>`:`<button class="big" onclick="finishEx()">✓ Zrobione</button>`}</div>`;
+  }
+  app.innerHTML=h+`</div>`+toggles();tick();
+}
+clearInterval(tickId);tickId=setInterval(tick,250);
+draw();
+</script>
+</body>
+</html>
