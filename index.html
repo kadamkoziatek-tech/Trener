@@ -91,12 +91,12 @@ function figure(i){
 }
 
 // ---- stan zapisany na urządzeniu ----
-let S={h:{},up:{},log:{},set:{voice:true,beep:true,instr:true,mic:false}};
+let S={h:{},up:{},log:{},hist:[],work:[],set:{voice:true,beep:true,instr:true,mic:false}};
 try{const j=JSON.parse(localStorage.getItem("trener.v1")||"null");if(j)S={...S,...j,set:{...S.set,...(j.set||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem("trener.v1",JSON.stringify(S))}catch(e){}};
 const dkey=()=>new Date().toLocaleDateString("en-CA");
 const TODAY=(new Date().getDay()+6)%7;
-let day=TODAY, run=null, wl=null, tickId=null;
+let view="main",copyMsg="",day=TODAY, run=null, wl=null, tickId=null;
 const $=s=>document.querySelector(s), app=$("#app");
 const plan=()=>({...DAYS[day],ex:DAYS[day].x.map(i=>EX[i])});
 const fast=e=>14+3*e.r;
@@ -163,22 +163,24 @@ function finishEx(){
   const p=plan(),e=cur(),now=Date.now();
   if(S.up[e.i]){delete S.up[e.i];delete S.h[e.i]}
   const dt=(now-run.t0)/1000;
+  S.hist.push({w:run.t00,ts:now,d:dkey(),dn:p.d,r:run.round,i:e.i,s:Math.round(dt)});if(S.hist.length>3000)S.hist.splice(0,S.hist.length-3000);
   if(!e.t&&dt>=5&&dt<=90){const a=(S.h[e.i]=S.h[e.i]||[]);a.push(Math.round(dt));a.splice(0,a.length-3);run.rec=e.i;if(a.length===3&&a.every(x=>x<=fast(e)))S.up[e.i]=1}
   run.step++;
   if(run.step<p.ex.length){save();begin();return}
   const k=dkey();S.log[k]=(S.log[k]||0)+1;
   Object.keys(S.log).sort().slice(0,-60).forEach(x=>delete S.log[x]);save();
   run.step=0;
-  if(run.round>=p.R){run.ph="over";run.dur=now-run.t00;unlock();stopRec();beep(1320,500);say("Koniec treningu. Dobra robota.");draw()}
+  if(run.round>=p.R){run.ph="over";run.dur=now-run.t00;S.work.push({w:run.t00,d:k,dn:p.d,R:p.R,n:p.ex.length,dur:Math.round(run.dur/1000)});if(S.work.length>400)S.work.splice(0,S.work.length-400);save();unlock();stopRec();beep(1320,500);say("Koniec treningu. Dobra robota.");draw()}
   else{run.ph="rest";run.te=now+REST*1000;run.said={};beep(1320,400);say("Przerwa, "+REST+" sekund.");draw()}
 }
 function endRest(){run.round++;run.ph="work";begin()}
+function popHist(){const l=S.hist[S.hist.length-1];if(l&&l.w===run.t00)S.hist.pop()}
 function back(){
   if(!run)return;const p=plan(),n=p.ex.length,k=dkey();
   const undoLog=()=>{S.log[k]=Math.max(0,(S.log[k]||1)-1)};
-  if(run.ph==="rest"||run.ph==="over"){undoLog();run.ph="work";run.step=n-1;lock();}
-  else if(run.step>0){run.step--;if(run.rec>=0&&S.h[run.rec])S.h[run.rec].pop()}
-  else if(run.round>1){run.round--;run.step=n-1;undoLog()}
+  if(run.ph==="rest"||run.ph==="over"){popHist();S.work=S.work.filter(x=>x.w!==run.t00);undoLog();run.ph="work";run.step=n-1;lock();}
+  else if(run.step>0){popHist();run.step--;if(run.rec>=0&&S.h[run.rec])S.h[run.rec].pop()}
+  else if(run.round>1){popHist();run.round--;run.step=n-1;undoLog()}
   else{run=null;unlock();stopRec();speechSynthesis&&speechSynthesis.cancel();draw();return}
   run.ph="work";save();begin();
 }
@@ -203,10 +205,42 @@ function tick(){
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function toggle(k){S.set[k]=!S.set[k];if(k==="mic"){recMsg="";if(S.set.mic){recOk=true;if(run&&run.ph!=="over")startRec();else startRec(true)}else stopRec()}if(k==="voice"&&!S.set.voice&&window.speechSynthesis)speechSynthesis.cancel();save();draw()}
 
+// ---- historia i eksport ----
+const dmy=d=>d.slice(8)+"."+d.slice(5,7)+"."+d.slice(0,4);
+const hm=ts=>new Date(ts).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+function copyText(t,msg){
+  const done=()=>{copyMsg=msg;draw()},fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}catch(e){copyMsg="Nie udało się skopiować";draw()}};
+  try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
+}
+function copySets(){
+  const rows=S.hist.map(h=>[dmy(h.d),hm(h.ts),h.dn,h.r,EX[h.i].n,h.s].join("\t"));
+  copyText(["Data","Godzina","Dzień","Runda","Ćwiczenie","Czas serii [s]"].join("\t")+"\n"+rows.join("\n"),"Skopiowano serii: "+rows.length+". Wklej do arkusza.");
+}
+function copyWorks(){
+  const rows=S.work.map(w=>[dmy(w.d),"Trening siłowy","Trener EMOM "+w.dn,w.R+" rundy, "+w.n+" ćw.",(w.dur/60).toFixed(1).replace(".",",")].join("\t"));
+  copyText(["Data","Typ","Nazwa","Opis","Czas [min]"].join("\t")+"\n"+rows.join("\n"),"Skopiowano treningów: "+rows.length+". Wklej do arkusza.");
+}
+function clearHist(){if(confirm("Usunąć całą historię treningów z tego telefonu?")){S.hist=[];S.work=[];S.log={};S.h={};S.up={};save();copyMsg="Historia usunięta";draw()}}
+function histHtml(){
+  const ws=new Map();S.hist.forEach(h=>{if(!ws.has(h.w))ws.set(h.w,{w:h.w,d:h.d,dn:h.dn,ex:[]});ws.get(h.w).ex.push(h)});
+  S.work.forEach(w=>{const o=ws.get(w.w)||{w:w.w,d:w.d,dn:w.dn,ex:[]};o.sum=w;ws.set(w.w,o)});
+  const list=[...ws.values()].sort((a,b)=>b.w-a.w).slice(0,30);
+  let h=`<div class="card"><div class="lbl">Historia</div><h1>Treningi</h1>`;
+  if(!list.length)h+=`<div class="note">Brak zapisanych treningów. Pojawią się po pierwszym ćwiczeniu.</div>`;
+  h+=`<ul class="l">`+list.map(o=>{
+    const g={};o.ex.forEach(x=>{(g[x.i]=g[x.i]||[]).push(x.s)});
+    const head=dmy(o.d)+" · "+o.dn+" · "+(o.sum?o.sum.R+" rundy · "+fmt(o.sum.dur):"niedokończony");
+    return `<li style="display:block"><div style="font-weight:700">${head}</div>`+Object.keys(g).map(i=>`<div class="lbl">${EX[i].n}: ${g[i].map(v=>v+" s").join(" · ")}</div>`).join("")+`</li>`}).join("")+`</ul>`;
+  if(copyMsg)h+=`<div class="note" style="text-align:center;color:var(--ac)">${copyMsg}</div>`;
+  h+=`<div class="row" style="flex-wrap:wrap"><button class="big" style="flex:1 1 45%;height:48px;font-size:15px" onclick="copySets()">Kopiuj serie</button><button class="big" style="flex:1 1 45%;height:48px;font-size:15px" onclick="copyWorks()">Kopiuj treningi</button></div>`;
+  h+=`<div class="row" style="padding-top:10px"><button class="ring" onclick="view='main';copyMsg='';draw()" aria-label="Wróć">←</button><button class="big" style="background:none;color:var(--soft);border:1px solid var(--t);height:48px;font-size:14px" onclick="clearHist()">Usuń historię</button></div></div>`;
+  return h;
+}
 // ---- widok ----
 function tabs(){return `<div class="days">${DAYS.map((d,i)=>`<button class="${i===day?"sel":""} ${i===TODAY?"today":""}" ${run?"disabled":""} onclick="day=${i};draw()">${d.d}</button>`).join("")}</div>`}
-function toggles(){const t=(k,l)=>`<button class="${S.set[k]?"on":""}" onclick="toggle('${k}')">${l}</button>`;return `<div class="tg">${t("voice","Głos")}${t("beep","Dźwięk")}${t("instr","Instrukcja")}${t("mic","Mów „gotowe”")}</div>${S.set.mic&&recMsg?`<div class="note" style="text-align:center">${recMsg}</div>`:""}`}
+function toggles(){const t=(k,l)=>`<button class="${S.set[k]?"on":""}" onclick="toggle('${k}')">${l}</button>`;return `<div class="tg">${!run?`<button onclick="view='hist';copyMsg='';draw()">Historia (${S.work.length})</button>`:""}${t("voice","Głos")}${t("beep","Dźwięk")}${t("instr","Instrukcja")}${t("mic","Mów „gotowe”")}</div>${S.set.mic&&recMsg?`<div class="note" style="text-align:center">${recMsg}</div>`:""}`}
 function draw(){
+  if(!run&&view==="hist"){app.innerHTML=histHtml();return}
   const p=plan();let h=tabs()+`<div class="card">`;
   if(!run){
     const ups=p.ex.filter(e=>S.up[e.i]);
