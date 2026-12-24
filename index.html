@@ -32,7 +32,7 @@ h1{font-size:24px;margin:2px 0 4px}
 .row{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:14px}
 .big{flex:1;height:56px;border-radius:999px;border:0;background:#fff;color:var(--g2);font:700 18px inherit;font-family:inherit}
 .ring{width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:none;color:#fff;font-size:22px}
-.tg{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.tg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .tg button{border:1px solid var(--t);background:none;color:var(--soft);border-radius:999px;padding:7px 12px;font:13px inherit;font-family:inherit}
 .tg button.on{background:var(--ac);color:var(--g);border-color:var(--ac);font-weight:700}
 ul.l{list-style:none;margin:10px 0 0;padding:0}
@@ -61,7 +61,7 @@ const EX=[
 {n:"Wspięcia na palce",s:"Wspięcia",r:12,c:["Stań prosto, hantle przy bokach","Wspinaj się na palce i zatrzymaj na sekundę","Opuszczaj powoli do pełnego wyprostu"]},
 ].map((e,i)=>({...e,i}));
 const DAYS=[{d:"Pn",x:[0,1,3,9],R:3},{d:"Wt",x:[4,5,6,11],R:3},{d:"Śr",x:[2,7,10,8],R:3},{d:"Cz",x:[0,1,3,9],R:3},{d:"Pt",x:[4,5,6,11],R:3},{d:"So",x:[2,7,10,8],R:3},{d:"Nd",x:[4,5,6,11],R:3}];
-const REST=60, PREP=5;
+const REST=60, PAUSE=20, STRETCH=20;
 const POSES=[
 [{h:[25,8],l:[[25,13,25,33],[25,33,25,45],[25,45,25,58],[25,16,29,23]],w:[[30,22,1]]},{h:[27,20],l:[[26,25,22,42],[22,42,34,42],[34,42,32,58],[26,27,30,31]],w:[[31,30,1]]}],
 [{h:[8,35],l:[[13,35,34,35],[34,35,42,28],[42,28,44,44],[18,35,22,31],[22,31,18,26],[6,40,46,40,1]],w:[[18,26]]},{h:[8,35],l:[[13,35,34,35],[34,35,42,28],[42,28,44,44],[18,35,18,22],[18,22,18,11],[6,40,46,40,1]],w:[[18,11]]}],
@@ -76,6 +76,21 @@ const POSES=[
 [{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,32,36]],w:[[32,38]]},{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,37,28]],w:[[38,30]]}],
 [{h:[25,9],l:[[25,14,25,33],[25,33,25,55],[25,55,31,55],[25,17,26,35],[16,57,40,57,1]],w:[[26,37,1]]},{h:[25,5],l:[[25,10,25,29],[25,29,25,51],[25,51,31,56],[25,13,26,31],[16,57,40,57,1]],w:[[26,33,1]]}],
 ];
+
+// Rozciąganie po treningu (źródła: NHS "How to stretch after exercising", Mayo Clinic "A guide to basic stretches", Harvard Health "Stretching exercises").
+const STR=[
+{n:"Łydka",two:1,c:["Stań przy ścianie, oprzyj dłonie, jedna stopa z tyłu","Przednie kolano zegnij, tylną nogę trzymaj prostą","Pięta tylnej stopy zostaje na podłodze"],p:{h:[40,12],l:[[22,34,36,17],[36,17,44,19],[22,34,31,45],[31,45,31,58],[22,34,8,57],[44,3,44,58,1],[2,58,48,58,1]],w:[]}},
+{n:"Przód uda",two:1,c:["Stań przy ścianie, jedną ręką się podeprzyj","Złap kostkę i przyciągnij piętę do pośladka","Kolana blisko siebie, brzuch napięty"],p:{h:[25,8],l:[[25,13,25,33],[25,33,25,58],[25,33,26,46],[26,46,15,40],[25,16,16,39],[25,17,39,22],[40,4,40,58,1],[2,58,48,58,1]],w:[]}},
+{n:"Tył uda",two:1,c:["Połóż się na plecach, jedna noga zgięta, stopa na podłodze","Drugą nogę unieś i trzymaj pod kolanem","Delikatnie przyciągnij ją do siebie"],p:{h:[6,51],l:[[11,51,26,51],[26,51,34,41],[34,41,38,53],[26,51,30,18],[12,51,29,32],[2,57,48,57,1]],w:[]}},
+{n:"Pośladek",two:1,c:["Połóż się na plecach, zegnij kolana","Połóż kostkę jednej nogi na kolanie drugiej","Przyciągnij drugą nogę do klatki piersiowej"],p:{h:[6,51],l:[[11,51,26,51],[26,51,34,40],[34,40,26,36],[26,51,42,46],[42,46,34,40],[12,51,27,38],[2,57,48,57,1]],w:[]}},
+{n:"Zginacz biodra",two:1,c:["Uklęknij na jednym kolanie, podłóż złożony ręcznik","Druga stopa z przodu, plecy proste","Pochyl się lekko do przodu, aż poczujesz przód biodra"],p:{h:[22,10],l:[[22,15,22,36],[22,36,34,44],[34,44,34,57],[22,36,14,56],[14,56,4,56],[22,19,28,31],[2,57,48,57,1]],w:[]}},
+{n:"Bark",two:1,c:["Stań prosto, jedną rękę przeciągnij w poprzek klatki","Drugą ręką przytrzymaj ją nad lub pod łokciem","Barki opuszczone, nie podnoś ich"],p:{h:[25,8],l:[[25,13,25,33],[25,33,25,58],[25,17,38,19],[25,18,31,24],[31,24,37,19]],w:[]}},
+{n:"Klatka piersiowa",c:["Stań bokiem do ściany, dłoń oprzyj na ścianie na wysokości barku","Ramię wyprostowane, palce skierowane w górę","Delikatnie obracaj tułów w drugą stronę, potem zmień ramię"],p:{h:[21,8],l:[[22,13,22,34],[22,34,22,58],[22,17,38,16],[38,3,38,58,1],[2,58,48,58,1]],w:[]}},
+{n:"Górna część pleców",c:["Uklęknij, usiądź na piętach","Wyciągnij ręce daleko przed siebie, głowa luźno w dół","Poczuj rozciąganie między łopatkami"],p:{h:[36,44],l:[[12,44,26,54],[26,54,8,56],[12,44,30,48],[30,48,46,55],[2,57,48,57,1]],w:[]}},
+];
+const SF=[];STR.forEach((x,k)=>{if(x.two){SF.push({...x,k,first:1,side:"prawa strona"});SF.push({...x,k,side:"lewa strona"})}else SF.push({...x,k,first:1,side:""})});
+const STRSEC=SF.length*STRETCH;
+function strFig(p){return `<svg class="fig" viewBox="0 0 50 60" role="img" aria-label="Schemat rozciągania">${poseSvg(p,0)}</svg>`}
 const minX=p=>Math.min(p.h[0]-5,...p.l.flatMap(l=>[l[0],l[2]]),...p.w.map(w=>w[0]-4));
 const yr=p=>{const ys=[p.h[1]-5,p.h[1]+5,...p.l.flatMap(l=>[l[1],l[3]]),...p.w.flatMap(w=>[w[1]-5,w[1]+5])];return[Math.min(...ys),Math.max(...ys)]};
 function poseSvg(p,ox){
@@ -91,7 +106,7 @@ function figure(i){
 }
 
 // ---- stan zapisany na urządzeniu ----
-let S={h:{},up:{},log:{},hist:[],work:[],set:{voice:true,beep:true,instr:true,mic:false}};
+let S={h:{},up:{},log:{},hist:[],work:[],set:{voice:true,beep:true,instr:true,mic:false,str:true}};
 try{const j=JSON.parse(localStorage.getItem("trener.v1")||"null");if(j)S={...S,...j,set:{...S.set,...(j.set||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem("trener.v1",JSON.stringify(S))}catch(e){}};
 const dkey=()=>new Date().toLocaleDateString("en-CA");
@@ -166,18 +181,45 @@ function finishEx(){
   S.hist.push({w:run.t00,ts:now,d:dkey(),dn:p.d,r:run.round,i:e.i,s:Math.round(dt)});if(S.hist.length>3000)S.hist.splice(0,S.hist.length-3000);
   if(!e.t&&dt>=5&&dt<=90){const a=(S.h[e.i]=S.h[e.i]||[]);a.push(Math.round(dt));a.splice(0,a.length-3);run.rec=e.i;if(a.length===3&&a.every(x=>x<=fast(e)))S.up[e.i]=1}
   run.step++;
-  if(run.step<p.ex.length){save();begin();return}
+  if(run.step<p.ex.length){save();startPause();return}
   const k=dkey();S.log[k]=(S.log[k]||0)+1;
   Object.keys(S.log).sort().slice(0,-60).forEach(x=>delete S.log[x]);save();
   run.step=0;
-  if(run.round>=p.R){run.ph="over";run.dur=now-run.t00;S.work.push({w:run.t00,d:k,dn:p.d,R:p.R,n:p.ex.length,dur:Math.round(run.dur/1000)});if(S.work.length>400)S.work.splice(0,S.work.length-400);save();unlock();stopRec();beep(1320,500);say("Koniec treningu. Dobra robota.");draw()}
+  if(run.round>=p.R){beep(1320,400);if(S.set.str)startStretch();else finishAll()}
   else{run.ph="rest";run.te=now+REST*1000;run.said={};beep(1320,400);say("Przerwa, "+REST+" sekund.");draw()}
+}
+function startPause(){
+  const p=plan(),nx=p.ex[run.step];run.ph="pause";run.te=Date.now()+PAUSE*1000;run.said={};run.sub="";
+  beep(660,100);say("Przerwa "+PAUSE+" sekund. Następne: "+nx.n+".");draw();
+}
+function endPause(){run.ph="work";begin()}
+function finishAll(){
+  const now=Date.now(),p=plan(),k=dkey();run.ph="over";run.dur=now-run.t00;
+  S.work.push({w:run.t00,d:k,dn:p.d,R:p.R,n:p.ex.length,dur:Math.round(run.dur/1000),st:run.sdone||0});if(S.work.length>400)S.work.splice(0,S.work.length-400);
+  save();unlock();stopRec();beep(1320,500);say("Koniec treningu. Dobra robota.");draw();
+}
+function startStretch(){run.ph="stretch";run.si=0;run.sdone=0;beginStr("Koniec serii. Czas na rozciąganie. ")}
+function beginStr(pre){
+  const e=SF[run.si];run.sub="instr";run.said={};const id=run.id=(run.id||0)+1;
+  const t=(pre||"")+(e.first?e.n+". "+e.c.join(". ")+". "+(e.side?e.side+". ":"")+"Trzymaj "+STRETCH+" sekund.":"Druga strona.");
+  say(t,false,()=>goStr(id));beep(660,100);draw();
+}
+function goStr(id){
+  if(!run||run.ph!=="stretch"||run.id!==id||run.sub!=="instr")return;
+  run.sub="hold";run.te=Date.now()+STRETCH*1000;beep(1320,300);say("Start");draw();
+}
+function nextStr(add){
+  if(add)run.sdone+=add;run.si++;
+  if(run.si>=SF.length)finishAll();else beginStr();
 }
 function endRest(){run.round++;run.ph="work";begin()}
 function popHist(){const l=S.hist[S.hist.length-1];if(l&&l.w===run.t00)S.hist.pop()}
 function back(){
   if(!run)return;const p=plan(),n=p.ex.length,k=dkey();
   const undoLog=()=>{S.log[k]=Math.max(0,(S.log[k]||1)-1)};
+  if(run.ph==="stretch"){
+    if(run.si>0){run.si--;beginStr();return}
+    popHist();undoLog();run.ph="work";run.step=n-1;save();begin();return}
   if(run.ph==="rest"||run.ph==="over"){popHist();S.work=S.work.filter(x=>x.w!==run.t00);undoLog();run.ph="work";run.step=n-1;lock();}
   else if(run.step>0){popHist();run.step--;if(run.rec>=0&&S.h[run.rec])S.h[run.rec].pop()}
   else if(run.round>1){popHist();run.round--;run.step=n-1;undoLog()}
@@ -195,6 +237,15 @@ function tick(){
       if(rem===10&&e.t>=20&&!run.said.r10){run.said.r10=1;say("Dziesięć sekund",true)}
       if(rem<=3&&!run.said["t"+rem]){run.said["t"+rem]=1;beep(880,100)}
     }else c&&(c.textContent=fmt(Math.floor((now-run.t0)/1000)));
+  }else if(run.ph==="pause"){
+    rem=Math.ceil((run.te-now)/1000);if(rem<=0){beep(1320,300);endPause();return}
+    c&&(c.textContent=fmt(rem));b&&(b.style.width=(100*(1-(run.te-now)/(PAUSE*1000)))+"%");
+    if(rem<=3&&!run.said["t"+rem]){run.said["t"+rem]=1;beep(880,100)}
+  }else if(run.ph==="stretch"){
+    if(run.sub==="instr"){c&&(c.textContent="…");return}
+    rem=Math.ceil((run.te-now)/1000);if(rem<=0){beep(1320,400);nextStr(STRETCH);return}
+    c&&(c.textContent=fmt(rem));b&&(b.style.width=(100*(1-(run.te-now)/(STRETCH*1000)))+"%");
+    if(rem<=3&&!run.said["t"+rem]){run.said["t"+rem]=1;beep(880,100)}
   }else if(run.ph==="rest"){
     rem=Math.ceil((run.te-now)/1000);if(rem<=0){beep(1320,400);endRest();return}
     c&&(c.textContent=fmt(rem));b&&(b.style.width=(100*(1-(run.te-now)/(REST*1000)))+"%");
@@ -217,7 +268,7 @@ function copySets(){
   copyText(["Data","Godzina","Dzień","Runda","Ćwiczenie","Czas serii [s]"].join("\t")+"\n"+rows.join("\n"),"Skopiowano serii: "+rows.length+". Wklej do arkusza.");
 }
 function copyWorks(){
-  const rows=S.work.map(w=>[dmy(w.d),"Trening siłowy","Trener EMOM "+w.dn,w.R+" rundy, "+w.n+" ćw.",(w.dur/60).toFixed(1).replace(".",",")].join("\t"));
+  const rows=S.work.map(w=>[dmy(w.d),"Trening siłowy","Trener EMOM "+w.dn,w.R+" rundy, "+w.n+" ćw."+(w.st?", rozc. "+w.st+" s":""),(w.dur/60).toFixed(1).replace(".",",")].join("\t"));
   copyText(["Data","Typ","Nazwa","Opis","Czas [min]"].join("\t")+"\n"+rows.join("\n"),"Skopiowano treningów: "+rows.length+". Wklej do arkusza.");
 }
 function clearHist(){if(confirm("Usunąć całą historię treningów z tego telefonu?")){S.hist=[];S.work=[];S.log={};S.h={};S.up={};save();copyMsg="Historia usunięta";draw()}}
@@ -238,23 +289,31 @@ function histHtml(){
 }
 // ---- widok ----
 function tabs(){return `<div class="days">${DAYS.map((d,i)=>`<button class="${i===day?"sel":""} ${i===TODAY?"today":""}" ${run?"disabled":""} onclick="day=${i};draw()">${d.d}</button>`).join("")}</div>`}
-function toggles(){const t=(k,l)=>`<button class="${S.set[k]?"on":""}" onclick="toggle('${k}')">${l}</button>`;return `<div class="tg">${!run?`<button onclick="view='hist';copyMsg='';draw()">Historia (${S.work.length})</button>`:""}${t("voice","Głos")}${t("beep","Dźwięk")}${t("instr","Instrukcja")}${t("mic","Mów „gotowe”")}</div>${S.set.mic&&recMsg?`<div class="note" style="text-align:center">${recMsg}</div>`:""}`}
+function toggles(){const t=(k,l)=>`<button class="${S.set[k]?"on":""}" onclick="toggle('${k}')">${l}</button>`;return `<div class="tg">${run&&run.ph==="stretch"?`<button onclick="finishAll()">Zakończ rozciąganie</button>`:""}${!run?`<button onclick="view='hist';copyMsg='';draw()">Historia (${S.work.length})</button>`:""}${t("voice","Głos")}${t("beep","Dźwięk")}${t("instr","Instrukcja")}${t("str","Rozciąganie")}${t("mic","Mów „gotowe”")}</div>${S.set.mic&&recMsg?`<div class="note" style="text-align:center">${recMsg}</div>`:""}`}
 function draw(){
   if(!run&&view==="hist"){app.innerHTML=histHtml();return}
   const p=plan();let h=tabs()+`<div class="card">`;
   if(!run){
     const ups=p.ex.filter(e=>S.up[e.i]);
-    h+=`<div class="lbl">${p.d}${day===TODAY?" · dziś":""} · ${p.R} ${p.R===1?"runda":"rundy"} · ok. ${p.R*p.ex.length+p.R-1} min</div><h1>Plan dnia</h1><ul class="l">${p.ex.map(e=>`<li><span class="dot"></span><span style="flex:1">${e.n}</span><span class="lbl">${amt(e)}</span>${S.up[e.i]?`<span class="up">ciężej</span>`:""}</li>`).join("")}</ul>`;
+    h+=`<div class="lbl">${p.d}${day===TODAY?" · dziś":""} · ${p.R} ${p.R===1?"runda":"rundy"} · ok. ${Math.round(p.R*p.ex.length+p.R-1+p.R*(p.ex.length-1)*PAUSE/60+(S.set.str?STRSEC/60:0))} min</div><h1>Plan dnia</h1><ul class="l">${p.ex.map(e=>`<li><span class="dot"></span><span style="flex:1">${e.n}</span><span class="lbl">${amt(e)}</span>${S.up[e.i]?`<span class="up">ciężej</span>`:""}</li>`).join("")}</ul>`;
     if(ups.length)h+=`<div class="note">Zwiększ ciężar: ${ups.map(e=>e.s).join(", ")}</div>`;
     const wk=Object.entries(S.log).filter(([k])=>(Date.now()-new Date(k))/864e5<7).reduce((a,[,v])=>a+v,0);
     h+=`${S.set.mic?`<div class="note">Mikrofon: Chrome zapyta o zgodę i wysyła mowę do Google do rozpoznania. Mów wyraźnie „gotowe” po serii. Przycisk „Zrobione” działa zawsze.</div>`:""}<div class="note">Rund w ostatnich 7 dniach: ${wk}. Dobierz ciężar tak, by zostawały 3–4 powtórzenia w zapasie.</div>`;
     h+=`<div class="row"><button class="big" onclick="start()">▶ Start</button></div>`;
   }else if(run.ph==="over"){
     const d=Math.round(run.dur/1000),ups=p.ex.filter(e=>S.up[e.i]);
-    h+=`<div class="lbl">Trening · ${p.d}</div><div class="clock">Gotowe</div><div class="sub">Czas ${fmt(d)}</div>`;
+    h+=`<div class="lbl">Trening · ${p.d}</div><div class="clock">Gotowe</div><div class="sub">Czas ${fmt(d)}${run.sdone?" · rozciąganie "+fmt(run.sdone):""}</div>`;
     if(ups.length)h+=`<div class="note" style="text-align:center;color:var(--ac);font-weight:600">Zwiększ ciężar: ${ups.map(e=>e.s).join(", ")}</div>`;
     h+=`<ul class="l">${p.ex.map(e=>`<li><span class="dot k">✓</span><span style="flex:1">${e.n}</span><span class="lbl">${amt(e)}</span></li>`).join("")}</ul>`;
     h+=`<div class="row"><button class="ring" onclick="back()" aria-label="Wstecz">↶</button><button class="big" onclick="run=null;draw()">Nowy trening</button></div>`;
+  }else if(run.ph==="pause"){
+    const nx=p.ex[run.step];
+    h+=`<div class="lbl">Przerwa · następne ćwiczenie</div><div class="clock" id="clk">${PAUSE}</div><div class="bar"><b id="pg"></b></div>`+figure(nx.i)+`<h1 style="text-align:center">${nx.n}</h1><div class="sub">${nx.t?nx.u:nx.r+" powtórzeń"+(nx.leg?" ("+nx.leg+")":"")}</div>`;
+    h+=`<div class="row"><button class="ring" onclick="back()" aria-label="Wstecz">↶</button><button class="big" onclick="endPause()">Pomiń →</button></div>`;
+  }else if(run.ph==="stretch"){
+    const e=SF[run.si];
+    h+=`<div class="lbl">Rozciąganie · ${run.si+1}/${SF.length}</div><div class="segs">${SF.map((_,k)=>`<i class="${k<run.si?"d":k===run.si?"c":""}"></i>`).join("")}</div>`+strFig(e.p)+`<h1>${e.n}${e.side?" · "+e.side:""}</h1><div class="reps">${STRETCH} sekund, bez bujania, spokojny oddech</div><ul class="cues">${e.c.map(c=>`<li>${c}</li>`).join("")}</ul><div class="clock" id="clk">${run.sub==="instr"?"…":STRETCH}</div><div class="bar"><b id="pg"></b></div>`;
+    h+=`<div class="row"><button class="ring" onclick="back()" aria-label="Wstecz">↶</button>${run.sub==="instr"?`<button class="big" onclick="goStr(run.id)">▶ Start</button>`:`<button class="big" onclick="nextStr(0)">Pomiń →</button>`}</div>`;
   }else if(run.ph==="rest"){
     h+=`<div class="lbl">Przerwa · po rundzie ${run.round} z ${p.R}</div><div class="clock" id="clk">${REST}</div><div class="bar"><b id="pg"></b></div><div class="sub">Następne: ${p.ex[0].n}</div>`;
     h+=`<ul class="l">${p.ex.map(e=>`<li><span class="dot"></span><span style="flex:1">${e.n}</span><span class="lbl">${amt(e)}</span></li>`).join("")}</ul>`;
