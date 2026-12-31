@@ -59,8 +59,9 @@ const EX=[
 {n:"Deska",s:"Deska",t:20,u:"20 sekund w podporze",c:["Oprzyj się na przedramionach, łokcie pod barkami","Ciało w jednej linii, pośladki i brzuch napięte","Oddychaj spokojnie, przy zmęczeniu oprzyj kolana"]},
 {n:"Odwodzenie w opadzie",s:"Odwodzenie",r:10,c:["Pochyl tułów, plecy proste, weź lekkie hantle","Unoś ramiona bokami do poziomu pleców","Ściągaj łopatki, nie podrywaj barków"]},
 {n:"Wspięcia na palce",s:"Wspięcia",r:12,c:["Stań prosto, hantle przy bokach","Wspinaj się na palce i zatrzymaj na sekundę","Opuszczaj powoli do pełnego wyprostu"]},
+{n:"Chodzenie po schodach",s:"Schody",t:30,u:"30 sekund na schodach",c:["Wchodź normalnie, zmieniaj nogę prowadzącą, trzymaj się poręczy","Schodź powoli, 3 do 5 sekund na stopień","Plecy proste, całą stopę stawiaj na stopniu"]},
 ].map((e,i)=>({...e,i}));
-const DAYS=[{d:"Pn",x:[0,1,3,9],R:3},{d:"Wt",x:[4,5,6,11],R:3},{d:"Śr",x:[2,7,10,8],R:3},{d:"Cz",x:[0,1,3,9],R:3},{d:"Pt",x:[4,5,6,11],R:3},{d:"So",x:[2,7,10,8],R:3},{d:"Nd",x:[4,5,6,11],R:3}];
+const DAYS=[{d:"Pn",x:[0,1,3,12,9],R:3},{d:"Wt",x:[4,5,6,11],R:3},{d:"Śr",x:[2,7,10,8],R:3},{d:"Cz",x:[0,1,3,12,9],R:3},{d:"Pt",x:[4,5,6,11],R:3},{d:"So",x:[2,7,10,8],R:3},{d:"Nd",x:[4,5,6,11],R:3}];
 const REST=60, PAUSE=20, STRETCH=20;
 const POSES=[
 [{h:[25,8],l:[[25,13,25,33],[25,33,25,45],[25,45,25,58],[25,16,29,23]],w:[[30,22,1]]},{h:[27,20],l:[[26,25,22,42],[22,42,34,42],[34,42,32,58],[26,27,30,31]],w:[[31,30,1]]}],
@@ -75,6 +76,7 @@ const POSES=[
 [{h:[42,36],l:[[36,41,14,52],[14,52,6,52],[36,41,36,52],[36,52,47,52],[2,54,48,54,1]],w:[]},{h:[42,36],l:[[36,41,6,52],[36,41,36,52],[36,52,47,52],[2,54,48,54,1]],w:[]}],
 [{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,32,36]],w:[[32,38]]},{h:[35,13],l:[[16,36,32,20],[16,36,18,46],[18,46,16,58],[32,20,37,28]],w:[[38,30]]}],
 [{h:[25,9],l:[[25,14,25,33],[25,33,25,55],[25,55,31,55],[25,17,26,35],[16,57,40,57,1]],w:[[26,37,1]]},{h:[25,5],l:[[25,10,25,29],[25,29,25,51],[25,51,31,56],[25,13,26,31],[16,57,40,57,1]],w:[[26,33,1]]}],
+[{h:[18,16],l:[[18,21,18,38],[18,38,16,48],[16,48,14,58],[18,38,26,42],[26,42,29,48],[18,23,24,30],[2,58,24,58,1],[24,58,24,48,1],[24,48,36,48,1],[36,48,36,38,1],[36,38,48,38,1]],w:[]},{h:[29,6],l:[[29,11,29,28],[29,28,28,38],[28,38,27,48],[29,28,37,32],[37,32,38,38],[29,13,35,20],[2,58,24,58,1],[24,58,24,48,1],[24,48,36,48,1],[36,48,36,38,1],[36,38,48,38,1]],w:[]}],
 ];
 
 // Rozciąganie po treningu (źródła: NHS "How to stretch after exercising", Mayo Clinic "A guide to basic stretches", Harvard Health "Stretching exercises").
